@@ -1,0 +1,13 @@
+Junior AI / Machine Learning Engineer
+
+We are looking for a Junior AI Engineer to build NLP and machine learning solutions.
+
+Requirements:
+- Bachelor's degree in Computer Science or related field (B.Tech / B.E / BCA)
+- Strong Python programming skills
+- Experience with machine learning, scikit-learn, pandas and numpy
+- Knowledge of NLP, NLTK or spaCy
+- Familiarity with Flask or FastAPI to build REST API services
+- Good understanding of SQL and Git
+- Bonus: Docker, deep learning with TensorFlow or PyTorch
+- Good communication and problem solving skills

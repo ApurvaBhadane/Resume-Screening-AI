@@ -1,0 +1,13 @@
+Kabir Nair
+kabir.nair@example.com
+
+EDUCATION
+B.Tech in Computer Science, 2024
+
+EXPERIENCE
+Frontend Developer, PixelWorks (2024 - 2026)
+- 2 years of experience building web apps with JavaScript, React, HTML and CSS
+- Node.js backend, MongoDB, REST API, Git and GitHub
+
+SKILLS
+javascript, react, html, css, node.js, mongodb, git, github, rest api, teamwork, communication

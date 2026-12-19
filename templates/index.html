@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume Screening AI</title>
+<style>
+  /* ---------- 1. Colour theme: change these to restyle the whole page ---------- */
+  :root {
+    --primary: #4f46e5;      /* main brand colour */
+    --primary-dark: #3730a3;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --good: #16a34a;         /* strong match */
+    --mid: #d97706;          /* moderate match */
+    --bad: #dc2626;          /* weak match */
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, Arial, sans-serif; background: var(--bg); color: var(--text); }
+
+  /* ---------- 2. Header banner ---------- */
+  .hero { background: linear-gradient(135deg, var(--primary), #7c3aed); color: #fff; padding: 40px 20px 70px; text-align: center; }
+  .hero h1 { margin: 0 0 8px; font-size: 32px; }
+  .hero p { margin: 0; opacity: .9; }
+  .wrap { max-width: 920px; margin: -45px auto 40px; padding: 0 16px; }
+
+  /* ---------- 3. Cards ---------- */
+  .card { background: var(--card); border-radius: 16px; padding: 24px; box-shadow: 0 6px 24px rgba(31,41,55,.08); margin-bottom: 20px; }
+  label { display: block; font-weight: 600; margin: 0 0 8px; }
+  .field { margin-bottom: 18px; }
+  textarea { width: 100%; height: 160px; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px; font: inherit; resize: vertical; }
+  textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+  /* ---------- 4. File picker ---------- */
+  .drop { display: block; border: 2px dashed #a5b4fc; background: #eef2ff; border-radius: 12px; padding: 26px; text-align: center; cursor: pointer; color: var(--primary-dark); font-weight: 600; transition: .2s; }
+  .drop:hover { background: #e0e7ff; }
+  .drop input { display: none; }
+  #file-names { margin-top: 8px; color: var(--muted); font-size: 14px; }
+
+  /* ---------- 5. Buttons ---------- */
+  button, .btn { background: var(--primary); color: #fff; border: 0; padding: 12px 26px; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: .2s; }
+  button:hover, .btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  button:disabled { opacity: .6; cursor: wait; }
+  .btn.light { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+
+  .error { background: #fef2f2; color: #b91c1c; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; border: 1px solid #fecaca; }
+
+  /* ---------- 6. Results ---------- */
+  .results-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin: 30px 0 14px; }
+  .results-head h2 { margin: 0; }
+  .cand { border-left: 6px solid var(--mid); }
+  .cand.strong { border-left-color: var(--good); }
+  .cand.weak { border-left-color: var(--bad); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .rank-badge { display: inline-block; background: var(--primary); color: #fff; border-radius: 20px; padding: 2px 12px; font-size: 13px; font-weight: 600; }
+  .name { font-size: 20px; font-weight: 700; margin-top: 6px; }
+  .file { color: var(--muted); font-size: 13px; }
+  .score { text-align: center; min-width: 90px; }
+  .score b { font-size: 30px; display: block; color: var(--mid); }
+  .strong .score b { color: var(--good); } .weak .score b { color: var(--bad); }
+  .score small { color: var(--muted); }
+  .bar { height: 10px; background: #e5e7eb; border-radius: 6px; margin: 14px 0; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--mid); border-radius: 6px; }
+  .strong .bar span { background: var(--good); } .weak .bar span { background: var(--bad); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+  .stat { background: #f9fafb; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--muted); }
+  .stat b { display: block; color: var(--text); font-size: 15px; margin-top: 2px; }
+  .tag { display: inline-block; padding: 4px 11px; border-radius: 14px; font-size: 12px; font-weight: 600; margin: 3px 3px 0 0; }
+  .ok { background: #dcfce7; color: #166534; }
+  .miss { background: #fee2e2; color: #991b1b; }
+  .summary { margin-top: 12px; padding: 12px; background: #f9fafb; border-radius: 10px; font-size: 14px; color: #374151; }
+
+  @media (max-width: 600px) { .top { flex-direction: column; align-items: flex-start; } .hero h1 { font-size: 24px; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>📄 Resume Screening AI</h1>
+  <p>Upload resumes, paste a job description and get a ranked shortlist in seconds.</p>
+</div>
+
+<div class="wrap">
+  <form class="card" method="post" enctype="multipart/form-data" id="form">
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <div class="field">
+      <label for="jd">Job description</label>
+      <textarea id="jd" name="job_description" placeholder="Paste the job description here...">{{ jd }}</textarea>
+    </div>
+    <div class="field">
+      <label>Resumes</label>
+      <label class="drop" for="resumes">📂 Click to choose resumes (PDF or TXT, you can select several)
+        <input id="resumes" type="file" name="resumes" multiple accept=".pdf,.txt">
+      </label>
+      <div id="file-names">No files selected</div>
+    </div>
+    <button type="submit" id="go">Rank candidates</button>
+  </form>
+
+  {% if results %}
+  <div class="results-head">
+    <h2>Ranking · {{ results|length }} candidate{{ 's' if results|length != 1 }}</h2>
+    <a class="btn light" href="/download">⬇ Download CSV report</a>
+  </div>
+  {% for c in results %}
+  <div class="card cand {{ 'strong' if c.score >= 60 else 'weak' if c.score < 35 else '' }}">
+    <div class="top">
+      <div>
+        <span class="rank-badge">#{{ c.rank }}</span>
+        <div class="name">{{ c.name }}</div>
+        <div class="file">{{ c.file }}{% if c.email %} · {{ c.email }}{% endif %}</div>
+      </div>
+      <div class="score"><b>{{ c.score }}%</b><small>
+        {{ 'Strong match' if c.score >= 60 else 'Weak match' if c.score < 35 else 'Moderate match' }}</small></div>
+    </div>
+    <div class="bar"><span style="width: {{ c.score }}%"></span></div>
+    <div class="stats">
+      <div class="stat">Education<b>{{ c.education|join(', ') or 'Not found' }}</b></div>
+      <div class="stat">Experience<b>{{ '%g'|format(c.experience_years) }} years</b></div>
+      <div class="stat">Text similarity<b>{{ (c.text_similarity*100)|round(1) }}%</b></div>
+      <div class="stat">Skill match<b>{{ (c.skill_match*100)|round(1) }}%</b></div>
+    </div>
+    <div>
+      {% for s in c.matched_skills %}<span class="tag ok">✓ {{ s }}</span>{% endfor %}
+      {% for s in c.missing_skills %}<span class="tag miss">✗ {{ s }}</span>{% endfor %}
+    </div>
+    <div class="summary">{{ c.summary }}</div>
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>
+
+<script>
+  // Show chosen file names under the picker
+  document.getElementById("resumes").addEventListener("change", function () {
+    const names = Array.from(this.files).map(f => f.name);
+    document.getElementById("file-names").textContent =
+      names.length ? names.length + " file(s): " + names.join(", ") : "No files selected";
+  });
+  // Loading state on the button
+  document.getElementById("form").addEventListener("submit", function () {
+    const b = document.getElementById("go");
+    b.disabled = true; b.textContent = "Analysing resumes...";
+  });
+</script>
+</body>
+</html>

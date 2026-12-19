@@ -1,0 +1,16 @@
+Diya Sharma
+diya.sharma@example.com
+
+EDUCATION
+BCA, 2025
+
+PROJECTS
+- Intent-based chatbot using Python, NLTK, scikit-learn and Flask
+- Sentiment analysis with pandas, numpy and matplotlib
+- Built a REST API with FastAPI
+
+EXPERIENCE
+Machine Learning Intern, 6 months (2025)
+
+SKILLS
+Python, sql, git, github, nlp, machine learning, teamwork, communication
